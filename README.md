@@ -96,3 +96,73 @@ Body
         proxy_set_header X-Forwarded-Proto $scheme;
     }
 }
+
+## Stop and start the EC2 intance
+   # Stop only your frontend and backend
+       -If wants to keep EC2 instance running but stop the application, use these commands.
+           - Stop the Node.js backend: pm2 stop <name> ---> pm2 stop devtinder-backend
+           - Stop Nginx: sudo systemctl stop nginx
+        
+        - When you want to resume use follwing command:
+           - pm2 restart <name> ---> pm2 restart devtinder-backend
+           - sudo systemctl start nginx
+
+   # Stop the entire EC2 instance
+        - Stopping the EC2 instance automatically stops your frontend, backend, Nginx and PM2 processes.
+          Steps
+            1. Sign in to the AWS EC2 Console – Mumbai Region.
+            2. Go to Instances.
+            3. Select your DevTinder instance.
+            4. Click Instance state.
+            5. Select Stop instance.
+            6. Confirm by clicking Stop.
+            Wait until the instance state changes from: Running >> Stopping >> Stopped
+
+   # Start EC2 instance
+       - Step 1: Start your EC2 instance
+           - AWS Console → EC2 → Instances → DevTinder → Instance state → Start instance.
+
+           - Your current public IP is 3.108.238.188.
+
+           - AWS normally assigns a new public IPv4 address after stopping and starting an instance unless you use an Elastic IP. 
+
+           - Use the new IP address to connect through SSH. Also update your Nginx server_name and domain DNS record and also add this new ip in mongodb IP Access List, if applicable.
+              - Update Nginx server_name using following command:
+                 - Step 1: Connect to EC2 through PowerShell using following command 
+                     ssh -i "devTinder-secret.pem" ubuntu@NEW_PUBLIC_IP
+                 - Step 2: Open the Nginx configuration file using following command
+                     sudo nano /etc/nginx/sites-available/default
+                 - Step 3: Replace the old IP address 
+                     server_name <public ip>; Replace public with your new public IP address. like below:
+                     server_name 3.108.238.188;
+                 - Step 4: Save and exit, follow below steps to save and exit
+                     - Ctrl + O
+                     - Enter
+                     - Ctrl + X
+                 - Step 5: Validate and reload Nginx
+                     - sudo nginx -t
+                     - sudo systemctl reload nginx
+
+       - Step2: after started EC2 instance and updated the Nginx server_name and updated new public IP in mongodb IP Access List, follow these steps to start your Node.js backend(PM2) again.
+
+           - Step 1: Go to your backend project
+               - cd <backend project folder name>
+           - Step 2: Verify your Node.js and PM2 versions
+               - node -v
+                  - Give node version, if expected node version not showing than need to change the 
+                  node version using this command 
+                  - fnm use <Exact node version>
+               - Then verify PM2: pm2 --version
+           - Step 3: Check your PM2 process list: 
+               - command: pm2 list
+           - Step 4: Start your backend: Depending on the output of "pm2 list" command, follow the   appropriate option.
+               - Case 1: If PM2 process list is empty, than use below command: 
+                  pm2 start npm --name "devtinder-backend" -- start
+               - Case 2: If in PM2 process list Application status is showing stopped, than need to restart the PM2 process using process name, using below command
+                  pm2 restart <name>  ---> pm2 restart devtinder-backend
+               - Case 3: If in PM2 process list Application status is showing online, than No need to start it again. Verify that the backend is responding.
+           - Step 5: Verify backend status using below command: 
+                  pm2 list
+           - Step 6: Check application logs:
+                  pm2 logs devtinder-backend --lines 20 --nostream
+       
