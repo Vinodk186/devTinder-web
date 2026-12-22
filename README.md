@@ -97,6 +97,23 @@ Body
     }
 }
 
+## Frontend deployment (React + Vite + Nginx) after pushing some changes
+    cd ~/devTinder-web
+    git pull
+    npm ci
+    npm run build
+    sudo scp -r dist/* /var/www/html
+      - For frontend latest changes deployment- No start, restart or reload is required.
+      - Nginx automatically serves the updated production files from /var/www/html.
+
+## Backend deployment (Node.js + PM2) after pushing some changes
+    cd ~/devTinder
+    git pull
+    npm ci
+    - You must restart your backend to load the updated code and dependencies.
+    pm2 restart devtinder-backend
+    pm2 list
+
 ## Stop and start the EC2 intance
    # Stop only your frontend and backend
        -If wants to keep EC2 instance running but stop the application, use these commands.
